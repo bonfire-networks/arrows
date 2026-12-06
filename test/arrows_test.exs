@@ -33,10 +33,9 @@ defmodule Arrows.Test do
     assert 4 == 2 |> Arrows.Test.add_snd_thd(1, ..., ...)
     assert 6 == 2 |> Arrows.Test.add_snd_thd(1, ..., double(...))
 
-    # FIXME
-    # for x <- [:yes, 2, nil, false] do
-    #   assert {:ok, x} == (x |> {:ok, ...})
-    # end
+    for x <- [:yes, 2, nil, false] do
+      assert {:ok, x} == (x |> {:ok, ...})
+    end
   end
 
   # test ">>>" do
@@ -131,12 +130,27 @@ defmodule Arrows.Test do
       assert thing == thing ~> add_snd_thd(1, ..., double(...))
     end
 
-    # FIXME
-    # for x <- [:yes, 2, true] do
-    #   assert {:ok, x} == (x ~> {:ok, ...})
-    #   assert {:error, x} == ({:error, x} ~> {:ok, ...})
-    # end
-    # assert nil == (nil ~> {:ok, ...})
+    for x <- [:yes, 2, true] do
+      assert {:ok, x} == (x ~> {:ok, ...})
+      assert {:ok, x} == ({:ok, x} ~> {:ok, ...})
+      assert {:error, x} == ({:error, x} ~> {:ok, ...})
+    end
+
+    assert nil == (nil ~> {:ok, ...})
+  end
+
+  test "piping into something other than a call (eg. a tuple) runs the left side once" do
+    runs = :counters.new(1, [])
+
+    left = fn value ->
+      :counters.add(runs, 1, 1)
+      value
+    end
+
+    assert {:ok, 2} == (left.(2) |> {:ok, ...})
+    assert {:ok, 2} == (left.({:ok, 2}) ~> {:ok, ...})
+    assert [2, 2] == (left.(2) |> [..., ...])
+    assert 3 == :counters.get(runs, 1)
   end
 
   # test "<~" do

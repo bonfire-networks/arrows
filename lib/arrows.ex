@@ -12,7 +12,9 @@ defmodule Arrows do
           ~>: 2,
           <~>: 2,
           ok: 1,
-          from_ok: 1
+          ok: 2,
+          from_ok: 1,
+          from_ok: 2
         ]
     end
   end
@@ -328,7 +330,8 @@ defmodule Arrows do
         end
 
       _ ->
-        case ellipsis(l, r) do
+        # `...` is the left side's value, bound once below, as for a call: its code would run it again for each `...`
+        case ellipsis(v, r) do
           {arg, 0} ->
             raise RuntimeError,
               message: "Can't pipe into #{inspect(r)}: missing ellipsis(`...`) in #{inspect(arg)}"
